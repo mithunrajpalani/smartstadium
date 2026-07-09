@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIFA World Cup 2026 - Smart Stadium Command & Fan Companion</title>
+  <meta name="description"
+    content="An advanced GenAI-enabled stadium operations command center and interactive fan companion for the FIFA World Cup 2026. Enhancing crowd flow, accessibility, navigation, and green transport.">
+
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- FontAwesome Icons for modern aesthetic -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Main Application Container -->
+  <div id="app-container">
+
+    <!-- Top Global Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <i class="fa-solid fa-trophy brand-logo animate-pulse"></i>
+        <div class="brand-text">
+          <h1>FIFA 2026 Smart Stadium</h1>
+          <span class="sub-brand">GenAI Operations & Fan Experience System</span>
+        </div>
+      </div>
+
+      <!-- Control Panel for Interface Modes -->
+      <div class="header-controls">
+        <button id="theme-style-toggle" class="btn btn-secondary btn-sm" aria-label="Toggle solid/glass theme"
+          style="margin-right: 0.5rem;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Solid Theme</span>
+        </button>
+        <div class="simulation-time-box">
+          <i class="fa-regular fa-clock"></i>
+          <span id="simulation-clock">17:00:00</span>
+        </div>
+
+        <div class="view-toggle-wrapper">
+          <span class="toggle-label font-medium"><i class="fa-solid fa-users"></i> Fan Mode</span>
+          <label class="switch" for="interface-toggle">
+            <input type="checkbox" id="interface-toggle" checked>
+            <span class="slider round"></span>
+          </label>
+          <span class="toggle-label font-medium"><i class="fa-solid fa-chalkboard-user"></i> Command Center</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main id="main-content">
+
+      <!-- VIEW 1: FAN COMPANION INTERFACE (Mobile Mockup Container) -->
+      <section id="fan-interface-section" class="interface-pane hidden">
+        <div class="fan-preview-header">
+          <p><i class="fa-solid fa-mobile-screen-button"></i> Fan Mobile App Simulator</p>
+          <span>This simulates the smartphone app used by fans inside the stadium</span>
+        </div>
+        <div class="mobile-phone-frame">
+          <div class="phone-screen">
+            <!-- Phone Status Bar -->
+            <div class="phone-status-bar">
+              <span class="status-time">17:00</span>
+              <div class="status-icons">
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-signal"></i>
+                <i class="fa-solid fa-battery-three-quarters"></i>
+              </div>
+            </div>
+
+            <!-- Fan App Header -->
+            <div class="fan-app-header">
+              <div class="fan-app-title">
+                <i class="fa-solid fa-futbol"></i>
+                <span>FIFA Stadium Pass</span>
+              </div>
+              <div class="fan-lang-selector">
+                <select id="fan-language-select" aria-label="Select Language">
+                  <option value="en">🇺🇸 EN</option>
+                  <option value="es">🇪🇸 ES</option>
+                  <option value="fr">🇫🇷 FR</option>
+                  <option value="ar">🇸🇦 AR</option>
+                  <option value="de">🇩🇪 DE</option>
+                  <option value="pt">🇵🇹 PT</option>
+                  <option value="ja">🇯🇵 JA</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Phone Scrollable Body -->
+            <div class="phone-body">
+
+              <!-- Match Day Card -->
+              <article class="fan-card match-card">
+                <div class="match-teams">
+                  <div class="team">
+                    <span class="team-flag">🇦🇷</span>
+                    <span class="team-name">ARG</span>
+                  </div>
+                  <span class="match-vs">VS</span>
+                  <div class="team">
+                    <span class="team-flag">🇧🇷</span>
+                    <span class="team-name">BRZ</span>
+                  </div>
+                </div>
+                <div class="match-details">
+                  <span id="fan-match-info"><i class="fa-solid fa-calendar-days"></i> Today, Kickoff 18:00</span>
+                  <span id="fan-seat-info"><i class="fa-solid fa-ticket"></i> Gate B • Sec 108 • Row F • Seat 14</span>
+                </div>
+              </article>
+
+              <!-- GenAI Multilingual Voice & Text Assistant -->
+              <section class="fan-card ai-assistant-card">
+                <div class="ai-header">
+                  <div class="ai-avatar animate-pulse">
+                    <i class="fa-solid fa-robot"></i>
+                  </div>
+                  <div class="ai-title-desc">
+                    <h3>FIFA Assist 2026</h3>
+                    <span class="ai-status" id="ai-status-text">GenAI Online • Multilingual</span>
+                  </div>
+                  <button id="speech-toggle-btn" class="icon-btn tooltip" data-tooltip="Voice Read-back">
+                    <i class="fa-solid fa-volume-xmark" id="speech-icon"></i>
+                  </button>
+                </div>
+
+                <!-- Chat Log -->
+                <div class="chat-log" id="fan-chat-log" aria-live="polite">
+                  <div class="chat-message bot-message">
+                    <p id="welcome-msg">Hello! I am your AI assistant for the World Cup 2026. Ask me for accessibility
+                      routes, restroom wait times, quick food options, or eco-friendly transport back home!</p>
+                  </div>
+                </div>
+
+                <!-- Chat Suggestions Chips -->
+                <div class="chat-suggestions" id="chat-suggestions-container">
+                  <button class="chip" id="chip-restroom">🚻 Toilet wait times?</button>
+                  <button class="chip" id="chip-route">♿ Accessible route to Sec 108</button>
+                  <button class="chip" id="chip-concession">🍔 Quickest food stand?</button>
+                  <button class="chip" id="chip-transit">🌱 Green route to downtown?</button>
+                </div>
+
+                <!-- Chat Input Form -->
+                <form id="fan-chat-form" class="chat-input-form" onsubmit="return false;">
+                  <input type="text" id="fan-chat-input" placeholder="Type a question in any language..."
+                    autocomplete="off" aria-label="Chat query input">
+                  <button type="submit" id="fan-chat-submit" aria-label="Send message">
+                    <i class="fa-solid fa-paper-plane"></i>
+                  </button>
+                </form>
+              </section>
+
+              <!-- Sustainability tracker: Eco-Quest -->
+              <section class="fan-card eco-card">
+                <div class="eco-header">
+                  <h4><i class="fa-solid fa-leaf text-green"></i> Eco-Quest Challenge</h4>
+                  <div class="eco-points">
+                    <span id="eco-points-count">120</span> <span class="pts">PTS</span>
+                  </div>
+                </div>
+                <p class="eco-text">Complete sustainable actions at the stadium to earn green points and unlock rewards!
+                </p>
+                <div class="eco-actions">
+                  <button class="btn btn-secondary btn-sm" id="eco-recycle-btn">
+                    <i class="fa-solid fa-recycle"></i> Recycled Bottle (+30)
+                  </button>
+                  <button class="btn btn-secondary btn-sm" id="eco-transit-btn">
+                    <i class="fa-solid fa-train"></i> Took Metro (+50)
+                  </button>
+                </div>
+              </section>
+
+              <!-- Accessibility features card -->
+              <section class="fan-card accessibility-card">
+                <h4><i class="fa-solid fa-universal-access text-blue"></i> Accessibility Services</h4>
+                <div class="a11y-toggles">
+                  <button id="toggle-screen-desc" class="btn btn-outline btn-sm">
+                    <i class="fa-solid fa-audio-description"></i> Audio Description
+                  </button>
+                  <button id="toggle-quiet-zones" class="btn btn-outline btn-sm">
+                    <i class="fa-solid fa-circle-info"></i> Quiet Zone Map
+                  </button>
+                </div>
+              </section>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: OPERATIONS COMMAND CENTER INTERFACE -->
+      <section id="ops-interface-section" class="interface-pane">
+        <div class="dashboard-grid">
+
+          <!-- Column 1: Live Interactive SVG Stadium Map (Span 2) -->
+          <div class="dash-card stadium-map-card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-compass-drafting"></i> Live Stadium Space (Interactive Heatmap)</h2>
+              <div class="map-legend">
+                <span class="legend-item"><span class="legend-dot dot-low"></span> Low (0-40%)</span>
+                <span class="legend-item"><span class="legend-dot dot-med"></span> Med (40-75%)</span>
+                <span class="legend-item"><span class="legend-dot dot-high"></span> High (75%+)</span>
+                <span class="legend-item"><span class="legend-dot dot-warning"></span> Warning</span>
+              </div>
+            </div>
+            <div class="map-container">
+              <!-- Inline SVG Stadium Map -->
+              <svg id="stadium-svg" viewBox="0 0 800 600" width="100%" height="100%"
+                aria-label="Stadium seating and queue heat map">
+                <defs>
+                  <!-- Gradients for pitch -->
+                  <radialGradient id="pitchGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#1b4d22" />
+                    <stop offset="100%" stop-color="#0c2e12" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Background Field -->
+                <rect x="0" y="0" width="800" height="600" fill="transparent" />
+
+                <!-- OUTSIDE PLAZA / METRO STATIONS -->
+                <!-- Metro North Station -->
+                <g id="station-metro-north" class="map-hub interactive-element" tabindex="0" role="button">
+                  <circle cx="400" cy="50" r="30" class="station-bg" />
+                  <text x="400" y="45" class="map-text hub-title">METRO</text>
+                  <text x="400" y="62" class="map-text hub-subtitle" id="station-metro-north-wait">Wait: 5m</text>
+                </g>
+
+                <!-- Bus Station West -->
+                <g id="station-bus-west" class="map-hub interactive-element" tabindex="0" role="button">
+                  <circle cx="80" cy="300" r="30" class="station-bg" />
+                  <text x="80" y="295" class="map-text hub-title">BUS WEST</text>
+                  <text x="80" y="312" class="map-text hub-subtitle" id="station-bus-west-wait">Wait: 8m</text>
+                </g>
+
+                <!-- Ride Share East -->
+                <g id="station-rideshare-east" class="map-hub interactive-element" tabindex="0" role="button">
+                  <circle cx="720" cy="300" r="30" class="station-bg" />
+                  <text x="720" y="295" class="map-text hub-title">RIDESHARE</text>
+                  <text x="720" y="312" class="map-text hub-subtitle" id="station-rideshare-east-wait">Wait: 12m</text>
+                </g>
+
+                <!-- Train South Station -->
+                <g id="station-train-south" class="map-hub interactive-element" tabindex="0" role="button">
+                  <circle cx="400" cy="530" r="30" class="station-bg" />
+                  <text x="400" y="525" class="map-text hub-title">PARKING S</text>
+                  <text x="400" y="542" class="map-text hub-subtitle" id="station-parking-south-wait">Wait: 2m</text>
+                </g>
+
+                <!-- Stadium Outer ring outline -->
+                <ellipse cx="400" cy="300" rx="260" ry="200" class="stadium-outer-ring" />
+                <ellipse cx="400" cy="300" rx="220" ry="160" class="stadium-concourse-ring" />
+
+                <!-- SEATING SECTIONS (Color coded by density) -->
+                <!-- North-West Section 100-110 -->
+                <path id="sec-100" class="stadium-sec density-low interactive-element"
+                  d="M 240 160 A 220 160 0 0 1 400 140 L 400 170 A 180 130 0 0 0 268 186 Z" tabindex="0"
+                  role="button" />
+                <!-- North-East Section 111-120 -->
+                <path id="sec-110" class="stadium-sec density-med interactive-element"
+                  d="M 400 140 A 220 160 0 0 1 560 160 L 532 186 A 180 130 0 0 0 400 170 Z" tabindex="0"
+                  role="button" />
+                <!-- East-South Section 121-130 -->
+                <path id="sec-120" class="stadium-sec density-high interactive-element"
+                  d="M 560 160 A 220 160 0 0 1 560 440 L 532 414 A 180 130 0 0 0 532 186 Z" tabindex="0"
+                  role="button" />
+                <!-- South-East Section 131-135 -->
+                <path id="sec-130" class="stadium-sec density-med interactive-element"
+                  d="M 560 440 A 220 160 0 0 1 400 460 L 400 430 A 180 130 0 0 0 532 414 Z" tabindex="0"
+                  role="button" />
+                <!-- South-West Section 136-140 -->
+                <path id="sec-135" class="stadium-sec density-low interactive-element"
+                  d="M 400 460 A 220 160 0 0 1 240 440 L 268 414 A 180 130 0 0 0 400 430 Z" tabindex="0"
+                  role="button" />
+                <!-- West-North Section 141-149 -->
+                <path id="sec-140" class="stadium-sec density-low interactive-element"
+                  d="M 240 440 A 220 160 0 0 1 240 160 L 268 186 A 180 130 0 0 0 268 414 Z" tabindex="0"
+                  role="button" />
+
+                <!-- Text labels for Seating Sections -->
+                <text x="320" y="155" class="sec-label">Sec 100-109</text>
+                <text x="480" y="155" class="sec-label">Sec 110-119</text>
+                <text x="585" y="305" class="sec-label">Sec 120-129</text>
+                <text x="480" y="450" class="sec-label">Sec 130-134</text>
+                <text x="320" y="450" class="sec-label">Sec 135-139</text>
+                <text x="215" y="305" class="sec-label">Sec 140-149</text>
+
+                <!-- THE SOCCER PITCH -->
+                <rect x="300" y="220" width="200" height="160" rx="10" fill="url(#pitchGrad)" stroke="#ffffff"
+                  stroke-width="2" />
+                <!-- Pitch Markings -->
+                <circle cx="400" cy="300" r="30" fill="none" stroke="#ffffff" stroke-width="2" />
+                <line x1="400" y1="220" x2="400" y2="380" stroke="#ffffff" stroke-width="2" />
+                <rect x="300" y="260" width="30" height="80" fill="none" stroke="#ffffff" stroke-width="2" />
+                <rect x="470" y="260" width="30" height="80" fill="none" stroke="#ffffff" stroke-width="2" />
+
+                <!-- GATES (Stadium Entry points) -->
+                <!-- Gate A: North -->
+                <g id="gate-a" class="stadium-gate interactive-element gate-status-normal" tabindex="0" role="button">
+                  <rect x="385" y="125" width="30" height="15" rx="3" />
+                  <text x="400" y="136" class="gate-text">Gate A</text>
+                </g>
+                <!-- Gate B: East -->
+                <g id="gate-b" class="stadium-gate interactive-element gate-status-warning" tabindex="0" role="button">
+                  <rect x="568" y="292" width="15" height="30" rx="3" />
+                  <text x="575" y="310" class="gate-text" style="writing-mode: vertical-rl;">Gate B</text>
+                </g>
+                <!-- Gate C: South -->
+                <g id="gate-c" class="stadium-gate interactive-element gate-status-normal" tabindex="0" role="button">
+                  <rect x="385" y="460" width="30" height="15" rx="3" />
+                  <text x="400" y="471" class="gate-text">Gate C</text>
+                </g>
+                <!-- Gate D: West -->
+                <g id="gate-d" class="stadium-gate interactive-element gate-status-normal" tabindex="0" role="button">
+                  <rect x="217" y="292" width="15" height="30" rx="3" />
+                  <text x="224" y="310" class="gate-text" style="writing-mode: vertical-rl;">Gate D</text>
+                </g>
+
+                <!-- CONCESSIONS / AMENITIES ICONS -->
+                <!-- Concession Stand 1 (Food Court North) -->
+                <g id="concession-1" class="stadium-concession interactive-element" tabindex="0" role="button">
+                  <circle cx="330" cy="190" r="10" />
+                  <text x="330" y="193" class="concession-text">🍔</text>
+                </g>
+                <!-- Concession Stand 2 (Food Court South) -->
+                <g id="concession-2" class="stadium-concession interactive-element" tabindex="0" role="button">
+                  <circle cx="470" cy="410" r="10" />
+                  <text x="470" y="413" class="concession-text">🌭</text>
+                </g>
+                <!-- Restroom North-West -->
+                <g id="restroom-1" class="stadium-concession interactive-element" tabindex="0" role="button">
+                  <circle cx="280" cy="200" r="10" />
+                  <text x="280" y="203" class="concession-text">🚻</text>
+                </g>
+                <!-- Restroom South-East -->
+                <g id="restroom-2" class="stadium-concession interactive-element" tabindex="0" role="button">
+                  <circle cx="520" cy="400" r="10" />
+                  <text x="520" y="403" class="concession-text">🚻</text>
+                </g>
+                <!-- Accessibility Lift Section 104 -->
+                <g id="accessibility-lift-1" class="stadium-concession interactive-element" tabindex="0" role="button">
+                  <circle cx="290" cy="380" r="10" />
+                  <text x="290" y="383" class="concession-text">♿</text>
+                </g>
+
+                <!-- REROUTING PATH OVERLAYS (Toggled via JS) -->
+                <!-- Path from Gate A to Sec 110 -->
+                <path id="route-path-a-110" class="nav-route-path" d="M 400 135 L 400 155" />
+                <!-- Path from Gate B (East) to Sec 108 -->
+                <path id="route-path-b-108" class="nav-route-path" d="M 575 300 Q 500 210 400 170" />
+                <!-- Path Metro to Gate B -->
+                <path id="route-metro-gate-b" class="nav-route-path" d="M 400 50 Q 550 100 575 292" />
+                <!-- Accessibility Path: Lift to Seat -->
+                <path id="route-a11y-lift" class="nav-route-path" d="M 290 380 Q 280 240 310 188" />
+
+              </svg>
+            </div>
+
+            <!-- Dynamic Map Detail Popover/Overlay (Tethered/floating style) -->
+            <div id="map-tooltip" class="map-tooltip hidden" role="tooltip">
+              <h4 id="tooltip-title">Gate B Info</h4>
+              <p id="tooltip-content">Queue wait: 12 minutes. Density: Medium.</p>
+            </div>
+          </div>
+
+          <!-- Column 2: Dashboard Control Cards -->
+          <div class="dash-column">
+
+            <!-- Card 1: GenAI Operational Recommendation Engine -->
+            <div class="dash-card ai-recommendation-card glow-border">
+              <div class="card-header">
+                <h2><i class="fa-solid fa-brain text-purple animate-pulse"></i> GenAI Operational Intelligence</h2>
+                <span class="badge badge-purple">Real-time Advice</span>
+              </div>
+              <div class="ai-recommendation-body">
+                <div class="rec-alert-wrapper">
+                  <div class="rec-alert-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                  </div>
+                  <div class="rec-alert-content">
+                    <h3 id="rec-alert-title">Normal Operations</h3>
+                    <p id="rec-alert-text">All stadium parameters within nominal boundaries. Generative AI monitoring
+                      crowd density, queues, and regional weather feeds.</p>
+                  </div>
+                </div>
+
+                <!-- GenAI Reasoning/Plan display -->
+                <details class="rec-details" open>
+                  <summary>GenAI Reasoning & Logistics Recommendation</summary>
+                  <div class="rec-details-content" id="rec-reasoning-text">
+                    <p>Current inflow distributed evenly. Local weather is clear. Metro operation running at standard
+                      5-minute headways. Carbon efficiency score at 92% of target.</p>
+                  </div>
+                </details>
+
+                <!-- AI Quick Query for Operators -->
+                <div class="ops-quick-query">
+                  <label for="ops-ai-query" class="font-medium text-sm">Ask Ops AI Assistant:</label>
+                  <div class="input-action-group">
+                    <input type="text" id="ops-ai-query"
+                      placeholder="Ask about gate queues, weather plans, or transit capacity..."
+                      aria-label="Operations AI query">
+                    <button class="btn btn-primary" id="ops-query-btn">Ask AI</button>
+                  </div>
+                  <div class="ops-ai-response-box hidden" id="ops-response-box">
+                    <p class="font-semibold text-xs text-purple">Ops AI Response:</p>
+                    <p class="text-sm mt-1" id="ops-response-text"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Interactive Scenario Simulator -->
+            <div class="dash-card simulator-card">
+              <div class="card-header">
+                <h2><i class="fa-solid fa-sliders text-blue"></i> Live Scenario Simulator</h2>
+                <button class="btn btn-outline btn-sm" id="reset-sim-btn"><i class="fa-solid fa-arrow-rotate-left"></i>
+                  Reset System</button>
+              </div>
+              <div class="simulator-body">
+                <p class="text-sm mb-3">Simulate unexpected stadium events. The GenAI Ops engine will dynamically adjust
+                  gate flows, recommend reroutings, and alert the volunteers/fans.</p>
+                <div class="scenario-buttons">
+                  <button class="btn btn-scenario" id="sim-rain-btn">
+                    <span class="icon"><i class="fa-solid fa-cloud-showers-heavy"></i></span>
+                    <span class="btn-title">Heavy Downpour</span>
+                  </button>
+                  <button class="btn btn-scenario" id="sim-metro-btn">
+                    <span class="icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    <span class="btn-title">Metro North Delay</span>
+                  </button>
+                  <button class="btn btn-scenario" id="sim-gate-btn">
+                    <span class="icon"><i class="fa-solid fa-people-arrows"></i></span>
+                    <span class="btn-title">Gate B Surge</span>
+                  </button>
+                  <button class="btn btn-scenario" id="sim-heat-btn">
+                    <span class="icon"><i class="fa-solid fa-temperature-high"></i></span>
+                    <span class="btn-title">Extreme Heat</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Live Incident Logs & Dispatcher -->
+            <div class="dash-card logs-card">
+              <div class="card-header">
+                <h2><i class="fa-solid fa-file-invoice text-red"></i> Incident Log & Volunteer Dispatch</h2>
+                <span class="badge badge-red" id="active-incidents-count">2 Active</span>
+              </div>
+              <div class="logs-body">
+                <div class="incident-list" id="incident-container">
+                  <!-- Incidents generated dynamically -->
+                  <div class="incident-item priority-med" id="incident-1">
+                    <div class="inc-meta">
+                      <span class="priority-badge">MED</span>
+                      <span class="inc-time">16:45</span>
+                    </div>
+                    <p class="inc-desc">Concession 1 reported long queues (15+ min). Crowding at Section 104 concourse.
+                    </p>
+                    <div class="inc-actions">
+                      <button class="btn btn-secondary btn-xs dispatch-btn" data-incident-id="1">Dispatch Volunteer to
+                        queue line</button>
+                    </div>
+                  </div>
+                  <div class="incident-item priority-low" id="incident-2">
+                    <div class="inc-meta">
+                      <span class="priority-badge">LOW</span>
+                      <span class="inc-time">16:55</span>
+                    </div>
+                    <p class="inc-desc">Eco-bin #14 full near Gate C. Trash overflow risk.</p>
+                    <div class="inc-actions">
+                      <button class="btn btn-secondary btn-xs dispatch-btn" data-incident-id="2">Dispatch Sustainability
+                        volunteer</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Dispatch Confirmation Toast -->
+                <div class="dispatch-toast hidden" id="dispatch-toast">
+                  <i class="fa-solid fa-circle-check text-green"></i> Volunteer dispatched successfully.
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Footer (Dynamic Stats Banner) -->
+    <footer class="app-footer">
+      <div class="footer-stat">
+        <span class="stat-label">Total Attendance</span>
+        <span class="stat-val" id="stat-attendance">64,250</span>
+      </div>
+      <div class="footer-stat">
+        <span class="stat-label">Avg Gate Wait</span>
+        <span class="stat-val" id="stat-gate-wait">8 mins</span>
+      </div>
+      <div class="footer-stat">
+        <span class="stat-label">Metro Flow</span>
+        <span class="stat-val" id="stat-metro-flow">12,500/hr</span>
+      </div>
+      <div class="footer-stat">
+        <span class="stat-label">Carbon Offset</span>
+        <span class="stat-val text-green" id="stat-carbon-saved"><i class="fa-solid fa-leaf"></i> 4.8 tons</span>
+      </div>
+      <div class="footer-version">
+        <span>FIFA 2026 Tech Suite v2.0 • AI-Supported</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Custom Script -->
+  <script src="app.js"></script>
+</body>
+
+</html>
