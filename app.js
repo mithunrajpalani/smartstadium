@@ -14,6 +14,18 @@ document.addEventListener('DOMContentLoaded', () => {
   initSimulator();
   initEcoQuest();
   initIncidents();
+
+  // On mobile devices, force Fan Mode view state by default
+  if (window.innerWidth <= 768) {
+    const toggle = document.getElementById('interface-toggle');
+    if (toggle) {
+      toggle.checked = false;
+      const fanSection = document.getElementById('fan-interface-section');
+      const opsSection = document.getElementById('ops-interface-section');
+      if (opsSection) opsSection.classList.add('hidden');
+      if (fanSection) fanSection.classList.remove('hidden');
+    }
+  }
 });
 
 // ==========================================================================
@@ -671,18 +683,101 @@ function initSimulator() {
       let activeScenarioBtn = document.querySelector('.btn-scenario.active');
       let scenario = activeScenarioBtn ? activeScenarioBtn.id.replace('sim-', '').replace('-btn', '') : 'default';
       
-      let answer = "";
-      if (scenario === 'rain') {
-        answer = "Our live sensors show outdoor pathways are wet. All roof canopies are closed. AI recommendations: We should hold transit buses closer to Gate C and dispatch volunteers with emergency ponchos to Gate B queue lines immediately.";
-      } else if (scenario === 'metro') {
-        answer = "Metro North grid failure. Commuter flow has stalled. Transit backup plans are active. 12 additional clean-fuel shuttle buses are currently leaving Depot West toward Gate D to absorb the passenger load.";
-      } else if (scenario === 'surge') {
-        answer = "Gate B queue overflow detected. Screenings are taking 3 minutes per passenger. Dynamic route guidance has been pushed to the Fan App to re-route incoming users to Gate C (wait time: 3m).";
-      } else if (scenario === 'heat') {
-        answer = "Extreme heat warning active. Concourse water queue wait times are at 18 mins. Recommendation: Open auxiliary hydration carts at Gate A/D, distribute cooling kits, and monitor Section 112 medical report.";
-      } else {
-        answer = "Stadium status is normal. 64,250 attendees seated. Security flows at Gates A, C, and D are under 5 minutes. No active bottleneck threats predicted for the next 30 minutes.";
+      const raw = query.toLowerCase();
+      let topic = 'default';
+      
+      if (raw.includes('gate') || raw.includes('queue') || raw.includes('line') || raw.includes('wait') || raw.includes('bottleneck') || raw.includes('security')) {
+        topic = 'gates';
+      } else if (raw.includes('metro') || raw.includes('transit') || raw.includes('bus') || raw.includes('train') || raw.includes('rideshare') || raw.includes('transport') || raw.includes('shuttle')) {
+        topic = 'transit';
+      } else if (raw.includes('weather') || raw.includes('rain') || raw.includes('downpour') || raw.includes('heat') || raw.includes('temp') || raw.includes('degree') || raw.includes('hot') || raw.includes('advisory') || raw.includes('sun')) {
+        topic = 'weather';
+      } else if (raw.includes('concession') || raw.includes('food') || raw.includes('eat') || raw.includes('restroom') || raw.includes('bathroom') || raw.includes('toilet') || raw.includes('water') || raw.includes('drink') || raw.includes('burger') || raw.includes('wc')) {
+        topic = 'concessions';
+      } else if (raw.includes('incident') || raw.includes('medical') || raw.includes('volunteer') || raw.includes('emergency') || raw.includes('help') || raw.includes('dispatch') || raw.includes('safety')) {
+        topic = 'incidents';
+      } else if (raw.includes('eco') || raw.includes('carbon') || raw.includes('offset') || raw.includes('green') || raw.includes('recycle')) {
+        topic = 'eco';
       }
+
+      let answer = "";
+      
+      if (topic === 'gates') {
+        if (scenario === 'rain') {
+          answer = "Gates A & B queue wait times are elevated (14 mins and 12 mins) due to slow scanning in heavy rain. Gate C is at 5 mins. Recommend routing fans to Gate C.";
+        } else if (scenario === 'metro') {
+          answer = "Due to the Metro shutdown, Gate A is blocked. Security lines at Gate A are closed. Commuters are being diverted to Gates B and C. Gates C and D remain under 5 minutes.";
+        } else if (scenario === 'surge') {
+          answer = "Gate B is experiencing a severe bottleneck surge (42 mins wait). Gates A, C, and D are running smoothly (under 5 mins). Recommend dispatching volunteer squads to assist and divert fans to Gate C.";
+        } else if (scenario === 'heat') {
+          answer = "Under extreme heat, gate security lines are stable (under 8 mins), but fans are showing fatigue. Suggest prioritizing entry speeds at Gate B and C to minimize outdoor exposure.";
+        } else {
+          answer = "All gates (A, B, C, D) are running optimally with wait times under 5 minutes. Security flows are fast.";
+        }
+      } else if (topic === 'transit') {
+        if (scenario === 'rain') {
+          answer = "Metro North is running on schedule (5m wait). Bus lines are active, but wet pathways slow down boarding. Advise transit monitors to keep bus queues undercover.";
+        } else if (scenario === 'metro') {
+          answer = "Metro North line is fully down (grid failure, 45m delay). 12 supplementary shuttle buses have been dispatched from Depot West to Gate D to absorb the outflow.";
+        } else if (scenario === 'surge') {
+          answer = "Transit lines are normal. Metro North (5m wait) and Bus West (8m wait) are processing crowds normally.";
+        } else if (scenario === 'heat') {
+          answer = "Metro North and Bus West are running at normal schedules. However, transit queues are warm. Misting fans have been active at the Metro terminal.";
+        } else {
+          answer = "All transportation networks are green. Metro North is operating at 5m headways. Bus West and Rideshare East have low queues.";
+        }
+      } else if (topic === 'weather') {
+        if (scenario === 'rain') {
+          answer = "Active heavy downpour detected. Total rainfall is 12mm/hr. Stadium roof canopies are closed. Concourse shelters are operating at high density.";
+        } else if (scenario === 'metro') {
+          answer = "Weather is clear and temperate (68°F). No active weather warnings.";
+        } else if (scenario === 'surge') {
+          answer = "Weather is clear and temperate (70°F). No active weather warnings.";
+        } else if (scenario === 'heat') {
+          answer = "Extreme Heat Warning active (95°F / 35°C). Concourse temperatures are high. Dynamic hydration protocols are in effect. Misting fans running at capacity.";
+        } else {
+          answer = "Weather is clear and sunny (72°F / 22°C). Humidity is at 45%. Perfect match conditions.";
+        }
+      } else if (topic === 'concessions') {
+        if (scenario === 'rain') {
+          answer = "Due to rain, indoor food courts (Concessions 1 and 2) are experiencing high traffic (15m and 12m waits respectively) as fans seek shelter.";
+        } else if (scenario === 'metro') {
+          answer = "Concessions queues are stable. Concession 1 (Burger) has a 15m wait, Concession 2 (Hotdogs) has a 4m wait. Restrooms: Sec 104 (8m), Sec 118 (2m).";
+        } else if (scenario === 'surge') {
+          answer = "Concessions queues are normal. Restrooms are operating at standard capacity. Recommend fans use restrooms near Section 118 (2m wait).";
+        } else if (scenario === 'heat') {
+          answer = "Concourse hydration cart queues are at 18 minutes. Beverage sales have surged by 65%. Emergency water distribution points have been established near Sec 104 and 130.";
+        } else {
+          answer = "Concessions queues are normal. Restroom wait times: Sec 104 (8 mins), Sec 118 (2 mins). Food wait times: Concession 1 (15 mins), Concession 2 (4 mins).";
+        }
+      } else if (topic === 'incidents') {
+        if (scenario === 'rain') {
+          answer = "Active weather protocol. Volunteers are stationed at entrances to hand out emergency rain gear and manage wet flooring slips. 2 minor slip incidents reported.";
+        } else if (scenario === 'metro') {
+          answer = "Volunteers have been dispatched to Gate A and Metro terminal to coordinate bus boarding and direct stranded fans.";
+        } else if (scenario === 'surge') {
+          answer = "Gate B surge is active. Volunteers have been successfully dispatched to set up queuing barriers and guide fans to Gate C.";
+        } else if (scenario === 'heat') {
+          answer = "Extreme heat medical warning. 1 active medical case reported in Section 108 (heat exhaustion). First-aid teams have been dispatched.";
+        } else {
+          answer = "All systems clear. 0 critical safety incidents active. Incident queue is clear.";
+        }
+      } else if (topic === 'eco') {
+        answer = "Stadium carbon offset is at 4.8 tons saved. Eco-Quest matches show high fan recycling rates. Trash concourses are being monitored.";
+      } else {
+        if (scenario === 'rain') {
+          answer = "Our live sensors show outdoor pathways are wet. All roof canopies are closed. AI recommendations: We should hold transit buses closer to Gate C and dispatch volunteers with emergency ponchos to Gate B queue lines immediately.";
+        } else if (scenario === 'metro') {
+          answer = "Metro North grid failure. Commuter flow has stalled. Transit backup plans are active. 12 additional clean-fuel shuttle buses are currently leaving Depot West toward Gate D to absorb the passenger load.";
+        } else if (scenario === 'surge') {
+          answer = "Gate B queue overflow detected. Screenings are taking 3 minutes per passenger. Dynamic route guidance has been pushed to the Fan App to re-route incoming users to Gate C (wait time: 3m).";
+        } else if (scenario === 'heat') {
+          answer = "Extreme heat warning active. Concourse water queue wait times are at 18 mins. Recommendation: Open auxiliary hydration carts at Gate A/D, distribute cooling kits, and monitor Section 112 medical report.";
+        } else {
+          answer = "Stadium status is normal. 64,250 attendees seated. Security flows at Gates A, C, and D are under 5 minutes. No active bottleneck threats predicted for the next 30 minutes.";
+        }
+      }
+      
       opsResponseText.textContent = answer;
     }, 800);
   });
