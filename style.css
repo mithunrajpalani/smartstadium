@@ -871,6 +871,9 @@ input:checked + .slider:before {
 .map-hub {
   cursor: pointer;
   transition: transform 0.2s;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
 }
 
 .map-hub:hover {
@@ -906,6 +909,7 @@ input:checked + .slider:before {
   transition: transform 0.2s;
   transform-box: fill-box;
   transform-origin: center;
+  will-change: transform;
 }
 
 .stadium-concession:hover {
@@ -1541,4 +1545,31 @@ input:checked + .slider:before {
   .footer-version {
     display: none; /* Hide version to save space */
   }
+}
+
+/* Accessibility Focus States */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible,
+.interactive-element:focus-visible,
+.chip:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 3px solid var(--color-purple) !important;
+  outline-offset: 3px !important;
+  filter: brightness(1.2) drop-shadow(0 0 5px var(--color-purple));
+}
+
+/* Quiet Zone highlighting */
+.stadium-sec.quiet-zone-highlight {
+  fill: var(--color-purple) !important;
+  stroke: #ffffff !important;
+  stroke-width: 2 !important;
+  filter: drop-shadow(0 0 8px var(--color-purple)) !important;
+}
+
+.btn-outline.active {
+  background: var(--color-purple) !important;
+  color: white !important;
+  border-color: var(--color-purple) !important;
 }

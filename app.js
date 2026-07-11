@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSimulator();
   initEcoQuest();
   initIncidents();
+  initA11yServices();
 
   // On mobile devices, force Fan Mode view state by default
   if (window.innerWidth <= 768) {
@@ -260,7 +261,6 @@ function initFanAssistant() {
   const chatInput = document.getElementById('fan-chat-input');
   const chatLog = document.getElementById('fan-chat-log');
   const chatForm = document.getElementById('fan-chat-form');
-  const welcomeMsg = document.getElementById('welcome-msg');
   const aiStatus = document.getElementById('ai-status-text');
   const speechBtn = document.getElementById('speech-toggle-btn');
   const speechIcon = document.getElementById('speech-icon');
@@ -402,7 +402,9 @@ function appendChatMessage(text, sender) {
   const chatLog = document.getElementById('fan-chat-log');
   const msg = document.createElement('div');
   msg.className = `chat-message ${sender}-message`;
-  msg.innerHTML = `<p>${text}</p>`;
+  const p = document.createElement('p');
+  p.textContent = text;
+  msg.appendChild(p);
   chatLog.appendChild(msg);
   chatLog.scrollTop = chatLog.scrollHeight;
 }
@@ -624,15 +626,6 @@ function initSimulator() {
   const heatBtn = document.getElementById('sim-heat-btn');
   const resetBtn = document.getElementById('reset-sim-btn');
   
-  const recTitle = document.getElementById('rec-alert-title');
-  const recText = document.getElementById('rec-alert-text');
-  const recReason = document.getElementById('rec-reasoning-text');
-  const alertWrapper = document.querySelector('.rec-alert-wrapper');
-  
-  // Footer stats
-  const statGateWait = document.getElementById('stat-gate-wait');
-  const statMetroFlow = document.getElementById('stat-metro-flow');
-  
   // AI Ops assistant input
   const opsQueryBtn = document.getElementById('ops-query-btn');
   const opsQueryInput = document.getElementById('ops-ai-query');
@@ -812,7 +805,11 @@ function setActiveScenario(button, type) {
   const scData = SCENARIOS[type];
   document.getElementById('rec-alert-title').textContent = scData.alertTitle;
   document.getElementById('rec-alert-text').textContent = scData.alertText;
-  document.getElementById('rec-reasoning-text').innerHTML = `<p>${scData.reasoning}</p>`;
+  const recReasoningText = document.getElementById('rec-reasoning-text');
+  recReasoningText.textContent = "";
+  const p = document.createElement('p');
+  p.textContent = scData.reasoning;
+  recReasoningText.appendChild(p);
   
   // Stats
   document.getElementById('stat-gate-wait').textContent = scData.gateWait;
@@ -820,11 +817,9 @@ function setActiveScenario(button, type) {
 }
 
 function applyScenarioImpacts(type) {
-  const svg = document.getElementById('stadium-svg');
   const gateA = document.getElementById('gate-a');
   const gateB = document.getElementById('gate-b');
   const gateC = document.getElementById('gate-c');
-  const metroNorth = document.getElementById('station-metro-north');
   const metroNorthWait = document.getElementById('station-metro-north-wait');
   
   // Reset classes
@@ -925,7 +920,11 @@ function initEcoQuest() {
     carbonOffset += 0.05;
     
     pointsCount.textContent = points;
-    statCarbonSaved.innerHTML = `<i class="fa-solid fa-leaf"></i> ${carbonOffset.toFixed(2)} tons`;
+    statCarbonSaved.textContent = "";
+    const leafIcon = document.createElement('i');
+    leafIcon.className = "fa-solid fa-leaf";
+    statCarbonSaved.appendChild(leafIcon);
+    statCarbonSaved.appendChild(document.createTextNode(` ${carbonOffset.toFixed(2)} tons`));
     
     // Visual feedback
     recycleBtn.disabled = true;
@@ -943,7 +942,11 @@ function initEcoQuest() {
     carbonOffset += 0.22;
     
     pointsCount.textContent = points;
-    statCarbonSaved.innerHTML = `<i class="fa-solid fa-leaf"></i> ${carbonOffset.toFixed(2)} tons`;
+    statCarbonSaved.textContent = "";
+    const leafIcon2 = document.createElement('i');
+    leafIcon2.className = "fa-solid fa-leaf";
+    statCarbonSaved.appendChild(leafIcon2);
+    statCarbonSaved.appendChild(document.createTextNode(` ${carbonOffset.toFixed(2)} tons`));
     
     transitBtn.disabled = true;
     transitBtn.innerHTML = `<i class="fa-solid fa-check"></i> Metro Logged!`;
@@ -953,6 +956,80 @@ function initEcoQuest() {
     appendChatMessage("Green choice! You logged Metro transit to/from the match. 50 Eco-Points added. You saved 2.4kg of CO2 today.", 'bot');
   });
 }
+
+// ==========================================================================
+// 7B. ACCESSIBILITY SERVICES (Audio Description & Quiet Zones)
+// ==========================================================================
+function initA11yServices() {
+  const toggleScreenDesc = document.getElementById('toggle-screen-desc');
+  const toggleQuietZones = document.getElementById('toggle-quiet-zones');
+  
+  let screenDescActive = false;
+  let quietZonesActive = false;
+  
+  if (toggleScreenDesc) {
+    toggleScreenDesc.addEventListener('click', () => {
+      screenDescActive = !screenDescActive;
+      playSound('click');
+      
+      if (screenDescActive) {
+        toggleScreenDesc.classList.add('active');
+        toggleScreenDesc.innerHTML = `<i class="fa-solid fa-audio-description"></i> Audio Feed ON`;
+        
+        // Speak description
+        const descText = "Audio description feed activated. Currently simulating match day between Argentina and Brazil. Kick-off is approaching at 18:00. General crowd density is low to medium, and Gate B has a moderate queue of 14 minutes. Metro North is running normally.";
+        speakAI(descText, "en");
+        
+        appendChatMessage("Audio description feed enabled. Listening to live match-day status...", "bot");
+      } else {
+        toggleScreenDesc.classList.remove('active');
+        toggleScreenDesc.innerHTML = `<i class="fa-solid fa-audio-description"></i> Audio Description`;
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        appendChatMessage("Audio description feed disabled.", "bot");
+      }
+    });
+  }
+  
+  if (toggleQuietZones) {
+    toggleQuietZones.addEventListener('click', () => {
+      quietZonesActive = !quietZonesActive;
+      playSound('click');
+      
+      const quietSecs = ['sec-135', 'sec-140'];
+      
+      if (quietZonesActive) {
+        toggleQuietZones.classList.add('active');
+        toggleQuietZones.innerHTML = `<i class="fa-solid fa-circle-check"></i> Quiet Zones Show`;
+        
+        // Highlight on SVG map
+        quietSecs.forEach(secId => {
+          const el = document.getElementById(secId);
+          if (el) el.classList.add('quiet-zone-highlight');
+        });
+        
+        // Speak or show message
+        appendChatMessage("Sensory Quiet Zones highlighted on map (Sections 135 and 140). These spaces feature lower decibel levels and sensory kits.", "bot");
+        if (voiceSpeechEnabled) {
+          speakAI("Sensory Quiet Zones highlighted on map, sections 135 and 140.", "en");
+        }
+      } else {
+        toggleQuietZones.classList.remove('active');
+        toggleQuietZones.innerHTML = `<i class="fa-solid fa-circle-info"></i> Quiet Zone Map`;
+        
+        // Remove highlight from SVG map
+        quietSecs.forEach(secId => {
+          const el = document.getElementById(secId);
+          if (el) el.classList.remove('quiet-zone-highlight');
+        });
+        
+        appendChatMessage("Sensory Quiet Zones hidden.", "bot");
+      }
+    });
+  }
+}
+
 
 // ==========================================================================
 // 8. INCIDENT LOGS & VOLUNTEER DISPATCH
@@ -1041,3 +1118,10 @@ function showToast() {
     toast.classList.add('hidden');
   }, 3000);
 }
+
+// Expose functions globally for accessibility and testing
+window.detectIntent = detectIntent;
+window.TRANSLATION_MATRIX = TRANSLATION_MATRIX;
+window.SCENARIOS = SCENARIOS;
+window.playSound = playSound;
+window.initA11yServices = initA11yServices;

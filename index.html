@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://fonts.gstatic.com;">
   <title>FIFA World Cup 2026 - Smart Stadium Command & Fan Companion</title>
   <meta name="description"
     content="An advanced GenAI-enabled stadium operations command center and interactive fan companion for the FIFA World Cup 2026. Enhancing crowd flow, accessibility, navigation, and green transport.">
@@ -15,7 +16,9 @@
     rel="stylesheet">
 
   <!-- FontAwesome Icons for modern aesthetic -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+    crossorigin="anonymous" referrerpolicy="no-referrer">
 
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="style.css">
@@ -129,7 +132,7 @@
                     <h3>FIFA Assist 2026</h3>
                     <span class="ai-status" id="ai-status-text">GenAI Online • Multilingual</span>
                   </div>
-                  <button id="speech-toggle-btn" class="icon-btn tooltip" data-tooltip="Voice Read-back">
+                  <button id="speech-toggle-btn" class="icon-btn tooltip" data-tooltip="Voice Read-back" aria-label="Toggle voice feedback read-back">
                     <i class="fa-solid fa-volume-xmark" id="speech-icon"></i>
                   </button>
                 </div>
@@ -228,30 +231,30 @@
                 <!-- Background Field -->
                 <rect x="0" y="0" width="800" height="600" fill="transparent" />
 
-                <!-- OUTSIDE PLAZA / METRO STATIONS -->
+                 <!-- OUTSIDE PLAZA / METRO STATIONS -->
                 <!-- Metro North Station -->
-                <g id="station-metro-north" class="map-hub interactive-element" tabindex="0" role="button">
+                <g id="station-metro-north" class="map-hub interactive-element" tabindex="0" role="button" aria-label="Metro North Hub. Current wait time: 5 minutes.">
                   <circle cx="400" cy="50" r="30" class="station-bg" />
                   <text x="400" y="45" class="map-text hub-title">METRO</text>
                   <text x="400" y="62" class="map-text hub-subtitle" id="station-metro-north-wait">Wait: 5m</text>
                 </g>
 
                 <!-- Bus Station West -->
-                <g id="station-bus-west" class="map-hub interactive-element" tabindex="0" role="button">
+                <g id="station-bus-west" class="map-hub interactive-element" tabindex="0" role="button" aria-label="Bus West Shuttle Terminal. Current wait time: 8 minutes.">
                   <circle cx="80" cy="300" r="30" class="station-bg" />
                   <text x="80" y="295" class="map-text hub-title">BUS WEST</text>
                   <text x="80" y="312" class="map-text hub-subtitle" id="station-bus-west-wait">Wait: 8m</text>
                 </g>
 
                 <!-- Ride Share East -->
-                <g id="station-rideshare-east" class="map-hub interactive-element" tabindex="0" role="button">
+                <g id="station-rideshare-east" class="map-hub interactive-element" tabindex="0" role="button" aria-label="Rideshare Parking Lot G. Current wait time: 12 minutes.">
                   <circle cx="720" cy="300" r="30" class="station-bg" />
                   <text x="720" y="295" class="map-text hub-title">RIDESHARE</text>
                   <text x="720" y="312" class="map-text hub-subtitle" id="station-rideshare-east-wait">Wait: 12m</text>
                 </g>
 
                 <!-- Train South Station -->
-                <g id="station-train-south" class="map-hub interactive-element" tabindex="0" role="button">
+                <g id="station-train-south" class="map-hub interactive-element" tabindex="0" role="button" aria-label="Parking South Terminal. Current wait time: 2 minutes.">
                   <circle cx="400" cy="530" r="30" class="station-bg" />
                   <text x="400" y="525" class="map-text hub-title">PARKING S</text>
                   <text x="400" y="542" class="map-text hub-subtitle" id="station-parking-south-wait">Wait: 2m</text>
@@ -265,27 +268,27 @@
                 <!-- North-West Section 100-110 -->
                 <path id="sec-100" class="stadium-sec density-low interactive-element"
                   d="M 240 160 A 220 160 0 0 1 400 140 L 400 170 A 180 130 0 0 0 268 186 Z" tabindex="0"
-                  role="button" />
+                  role="button" aria-label="Seating Section 100 to 109. Current density is low." />
                 <!-- North-East Section 111-120 -->
                 <path id="sec-110" class="stadium-sec density-med interactive-element"
                   d="M 400 140 A 220 160 0 0 1 560 160 L 532 186 A 180 130 0 0 0 400 170 Z" tabindex="0"
-                  role="button" />
+                  role="button" aria-label="Seating Section 110 to 119. Current density is medium." />
                 <!-- East-South Section 121-130 -->
                 <path id="sec-120" class="stadium-sec density-high interactive-element"
                   d="M 560 160 A 220 160 0 0 1 560 440 L 532 414 A 180 130 0 0 0 532 186 Z" tabindex="0"
-                  role="button" />
+                  role="button" aria-label="Seating Section 120 to 129. Current density is high." />
                 <!-- South-East Section 131-135 -->
                 <path id="sec-130" class="stadium-sec density-med interactive-element"
                   d="M 560 440 A 220 160 0 0 1 400 460 L 400 430 A 180 130 0 0 0 532 414 Z" tabindex="0"
-                  role="button" />
+                  role="button" aria-label="Seating Section 130 to 134. Current density is medium." />
                 <!-- South-West Section 136-140 -->
                 <path id="sec-135" class="stadium-sec density-low interactive-element"
                   d="M 400 460 A 220 160 0 0 1 240 440 L 268 414 A 180 130 0 0 0 400 430 Z" tabindex="0"
-                  role="button" />
+                  role="button" aria-label="Seating Section 135 to 139. Current density is low." />
                 <!-- West-North Section 141-149 -->
                 <path id="sec-140" class="stadium-sec density-low interactive-element"
                   d="M 240 440 A 220 160 0 0 1 240 160 L 268 186 A 180 130 0 0 0 268 414 Z" tabindex="0"
-                  role="button" />
+                  role="button" aria-label="Seating Section 140 to 149. Current density is low." />
 
                 <!-- Text labels for Seating Sections -->
                 <text x="320" y="155" class="sec-label">Sec 100-109</text>
@@ -306,49 +309,49 @@
 
                 <!-- GATES (Stadium Entry points) -->
                 <!-- Gate A: North -->
-                <g id="gate-a" class="stadium-gate interactive-element gate-status-normal" tabindex="0" role="button">
+                <g id="gate-a" class="stadium-gate interactive-element gate-status-normal" tabindex="0" role="button" aria-label="Gate A North. Status: Normal.">
                   <rect x="385" y="125" width="30" height="15" rx="3" />
                   <text x="400" y="136" class="gate-text">Gate A</text>
                 </g>
                 <!-- Gate B: East -->
-                <g id="gate-b" class="stadium-gate interactive-element gate-status-warning" tabindex="0" role="button">
+                <g id="gate-b" class="stadium-gate interactive-element gate-status-warning" tabindex="0" role="button" aria-label="Gate B East. Status: Warning.">
                   <rect x="568" y="292" width="15" height="30" rx="3" />
                   <text x="575" y="310" class="gate-text" style="writing-mode: vertical-rl;">Gate B</text>
                 </g>
                 <!-- Gate C: South -->
-                <g id="gate-c" class="stadium-gate interactive-element gate-status-normal" tabindex="0" role="button">
+                <g id="gate-c" class="stadium-gate interactive-element gate-status-normal" tabindex="0" role="button" aria-label="Gate C South. Status: Normal.">
                   <rect x="385" y="460" width="30" height="15" rx="3" />
                   <text x="400" y="471" class="gate-text">Gate C</text>
                 </g>
                 <!-- Gate D: West -->
-                <g id="gate-d" class="stadium-gate interactive-element gate-status-normal" tabindex="0" role="button">
+                <g id="gate-d" class="stadium-gate interactive-element gate-status-normal" tabindex="0" role="button" aria-label="Gate D West. Status: Normal.">
                   <rect x="217" y="292" width="15" height="30" rx="3" />
                   <text x="224" y="310" class="gate-text" style="writing-mode: vertical-rl;">Gate D</text>
                 </g>
 
                 <!-- CONCESSIONS / AMENITIES ICONS -->
                 <!-- Concession Stand 1 (Food Court North) -->
-                <g id="concession-1" class="stadium-concession interactive-element" tabindex="0" role="button">
+                <g id="concession-1" class="stadium-concession interactive-element" tabindex="0" role="button" aria-label="Concession Stand 1, Burger joint. Wait time: 15 minutes.">
                   <circle cx="330" cy="190" r="10" />
                   <text x="330" y="193" class="concession-text">🍔</text>
                 </g>
                 <!-- Concession Stand 2 (Food Court South) -->
-                <g id="concession-2" class="stadium-concession interactive-element" tabindex="0" role="button">
+                <g id="concession-2" class="stadium-concession interactive-element" tabindex="0" role="button" aria-label="Concession Stand 2, Hotdog stand. Wait time: 4 minutes.">
                   <circle cx="470" cy="410" r="10" />
                   <text x="470" y="413" class="concession-text">🌭</text>
                 </g>
                 <!-- Restroom North-West -->
-                <g id="restroom-1" class="stadium-concession interactive-element" tabindex="0" role="button">
+                <g id="restroom-1" class="stadium-concession interactive-element" tabindex="0" role="button" aria-label="Restroom North-West. Wait time: 9 minutes.">
                   <circle cx="280" cy="200" r="10" />
                   <text x="280" y="203" class="concession-text">🚻</text>
                 </g>
                 <!-- Restroom South-East -->
-                <g id="restroom-2" class="stadium-concession interactive-element" tabindex="0" role="button">
+                <g id="restroom-2" class="stadium-concession interactive-element" tabindex="0" role="button" aria-label="Restroom South-East. Wait time: 2 minutes.">
                   <circle cx="520" cy="400" r="10" />
                   <text x="520" y="403" class="concession-text">🚻</text>
                 </g>
                 <!-- Accessibility Lift Section 104 -->
-                <g id="accessibility-lift-1" class="stadium-concession interactive-element" tabindex="0" role="button">
+                <g id="accessibility-lift-1" class="stadium-concession interactive-element" tabindex="0" role="button" aria-label="Accessibility Lift and Ramp B. Operational.">
                   <circle cx="290" cy="380" r="10" />
                   <text x="290" y="383" class="concession-text">♿</text>
                 </g>
@@ -424,26 +427,26 @@
             <div class="dash-card simulator-card">
               <div class="card-header">
                 <h2><i class="fa-solid fa-sliders text-blue"></i> Live Scenario Simulator</h2>
-                <button class="btn btn-outline btn-sm" id="reset-sim-btn"><i class="fa-solid fa-arrow-rotate-left"></i>
+                <button class="btn btn-outline btn-sm" id="reset-sim-btn" aria-label="Reset stadium simulation to default status"><i class="fa-solid fa-arrow-rotate-left"></i>
                   Reset System</button>
               </div>
               <div class="simulator-body">
                 <p class="text-sm mb-3">Simulate unexpected stadium events. The GenAI Ops engine will dynamically adjust
                   gate flows, recommend reroutings, and alert the volunteers/fans.</p>
                 <div class="scenario-buttons">
-                  <button class="btn btn-scenario" id="sim-rain-btn">
+                  <button class="btn btn-scenario" id="sim-rain-btn" aria-label="Simulate Heavy Downpour scenario">
                     <span class="icon"><i class="fa-solid fa-cloud-showers-heavy"></i></span>
                     <span class="btn-title">Heavy Downpour</span>
                   </button>
-                  <button class="btn btn-scenario" id="sim-metro-btn">
+                  <button class="btn btn-scenario" id="sim-metro-btn" aria-label="Simulate Metro North Delay scenario">
                     <span class="icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
                     <span class="btn-title">Metro North Delay</span>
                   </button>
-                  <button class="btn btn-scenario" id="sim-gate-btn">
+                  <button class="btn btn-scenario" id="sim-gate-btn" aria-label="Simulate Gate B Surge scenario">
                     <span class="icon"><i class="fa-solid fa-people-arrows"></i></span>
                     <span class="btn-title">Gate B Surge</span>
                   </button>
-                  <button class="btn btn-scenario" id="sim-heat-btn">
+                  <button class="btn btn-scenario" id="sim-heat-btn" aria-label="Simulate Extreme Heat scenario">
                     <span class="icon"><i class="fa-solid fa-temperature-high"></i></span>
                     <span class="btn-title">Extreme Heat</span>
                   </button>
