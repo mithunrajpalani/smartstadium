@@ -3,7 +3,7 @@
  * Core Logic & Simulated GenAI Engine
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+window.initAll = function() {
   // Initialize Systems
   initClock();
   initAudio();
@@ -27,7 +27,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (fanSection) fanSection.classList.remove('hidden');
     }
   }
-});
+};
+
+if (!window.hasInitializedListener) {
+  window.hasInitializedListener = true;
+  document.addEventListener('DOMContentLoaded', () => {
+    window.initAll();
+  });
+}
 
 // ==========================================================================
 // 1. DYNAMIC SYSTEM CLOCK
@@ -54,7 +61,10 @@ function initClock() {
   }
   
   tick();
-  setInterval(tick, 1000);
+  if (window.clockIntervalId) {
+    clearInterval(window.clockIntervalId);
+  }
+  window.clockIntervalId = setInterval(tick, 1000);
 }
 
 // ==========================================================================
@@ -63,6 +73,8 @@ function initClock() {
 let audioCtx = null;
 
 function initAudio() {
+  if (window.hasInitializedAudioListener) return;
+  window.hasInitializedAudioListener = true;
   // Lazily initialized on first user interaction to comply with browser policy
   document.body.addEventListener('click', () => {
     if (!audioCtx) {
@@ -281,11 +293,18 @@ function initFanAssistant() {
     aiStatus.textContent = TRANSLATION_MATRIX[lang].status;
     
     // Clean chat and reset welcome
-    chatLog.innerHTML = `
-      <div class="chat-message bot-message">
-        <p>${TRANSLATION_MATRIX[lang].welcome}</p>
-      </div>
-    `;
+    chatLog.textContent = "";
+    const welcomeDiv = document.createElement("div");
+    welcomeDiv.className = "chat-message bot-message";
+    const welcomeP = document.createElement("p");
+    welcomeP.textContent = TRANSLATION_MATRIX[lang].welcome;
+    welcomeDiv.appendChild(welcomeP);
+    chatLog.appendChild(welcomeDiv);
+    
+    // Speak welcome message if voice is enabled
+    if (voiceSpeechEnabled) {
+      speakAI(TRANSLATION_MATRIX[lang].welcome, lang);
+    }
     
     // Translate Quick Chips text
     if (lang === 'es') {
@@ -373,7 +392,10 @@ function handleUserQuery(text, forcedIntent = null) {
   // Trigger loading state briefly
   const botLoader = document.createElement('div');
   botLoader.className = 'chat-message bot-message bot-typing';
-  botLoader.innerHTML = `<span class="animate-pulse">Thinking...</span>`;
+  const loadSpan = document.createElement("span");
+  loadSpan.className = "animate-pulse";
+  loadSpan.textContent = "Thinking...";
+  botLoader.appendChild(loadSpan);
   chatLog.appendChild(botLoader);
   chatLog.scrollTop = chatLog.scrollHeight;
   
@@ -537,7 +559,19 @@ function initMapInteractivity() {
       if (!data) return;
       
       tTitle.textContent = data.title;
-      tContent.innerHTML = `<strong>Wait time:</strong> ${data.wait}<br><strong>Status:</strong> ${data.status}`;
+      tContent.textContent = "";
+      const strongWait = document.createElement("strong");
+      strongWait.textContent = "Wait time: ";
+      const waitVal = document.createTextNode(data.wait);
+      const br = document.createElement("br");
+      const strongStatus = document.createElement("strong");
+      strongStatus.textContent = "Status: ";
+      const statusVal = document.createTextNode(data.status);
+      tContent.appendChild(strongWait);
+      tContent.appendChild(waitVal);
+      tContent.appendChild(br);
+      tContent.appendChild(strongStatus);
+      tContent.appendChild(statusVal);
       
       // Calculate coordinates relative to map container
       const containerRect = container.getBoundingClientRect();
@@ -547,11 +581,13 @@ function initMapInteractivity() {
       tooltip.style.left = `${x}px`;
       tooltip.style.top = `${y}px`;
       tooltip.classList.remove('hidden');
+      tooltip.setAttribute('aria-hidden', 'false');
     });
     
     // Hide Tooltip on Mouse Leave
     el.addEventListener('mouseleave', () => {
       tooltip.classList.add('hidden');
+      tooltip.setAttribute('aria-hidden', 'true');
     });
     
     // Click action: trigger interactive popovers or highlights
@@ -568,6 +604,19 @@ function initMapInteractivity() {
         chatInput.value = `Tell me more about ${data.title}`;
         handleUserQuery(chatInput.value);
         chatInput.value = '';
+      }
+    });
+
+    // Keyboard keydown action (Enter or Space)
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (typeof el.click === 'function') {
+          el.click();
+        } else {
+          const clickEvt = new MouseEvent('click', { bubbles: true, cancelable: true });
+          el.dispatchEvent(clickEvt);
+        }
       }
     });
   });
@@ -816,6 +865,15 @@ function setActiveScenario(button, type) {
   document.getElementById('stat-metro-flow').textContent = scData.metroFlow;
 }
 
+function setSVGClass(element, className) {
+  if (!element) return;
+  if (element.className && typeof element.className === 'object' && 'baseVal' in element.className) {
+    element.className.baseVal = className;
+  } else {
+    element.setAttribute('class', className);
+  }
+}
+
 function applyScenarioImpacts(type) {
   const gateA = document.getElementById('gate-a');
   const gateB = document.getElementById('gate-b');
@@ -823,32 +881,32 @@ function applyScenarioImpacts(type) {
   const metroNorthWait = document.getElementById('station-metro-north-wait');
   
   // Reset classes
-  gateA.className.baseVal = "stadium-gate interactive-element gate-status-normal";
-  gateB.className.baseVal = "stadium-gate interactive-element gate-status-normal";
-  gateC.className.baseVal = "stadium-gate interactive-element gate-status-normal";
+  setSVGClass(gateA, "stadium-gate interactive-element gate-status-normal");
+  setSVGClass(gateB, "stadium-gate interactive-element gate-status-normal");
+  setSVGClass(gateC, "stadium-gate interactive-element gate-status-normal");
   
   // Clear paths
   const paths = document.querySelectorAll('.nav-route-path');
   paths.forEach(p => p.classList.remove('active'));
   
   // Reset Seating density classes
-  document.getElementById('sec-100').className.baseVal = "stadium-sec density-low interactive-element";
-  document.getElementById('sec-110').className.baseVal = "stadium-sec density-med interactive-element";
-  document.getElementById('sec-120').className.baseVal = "stadium-sec density-high interactive-element";
-  document.getElementById('sec-130').className.baseVal = "stadium-sec density-med interactive-element";
-  document.getElementById('sec-135').className.baseVal = "stadium-sec density-low interactive-element";
-  document.getElementById('sec-140').className.baseVal = "stadium-sec density-low interactive-element";
+  setSVGClass(document.getElementById('sec-100'), "stadium-sec density-low interactive-element");
+  setSVGClass(document.getElementById('sec-110'), "stadium-sec density-med interactive-element");
+  setSVGClass(document.getElementById('sec-120'), "stadium-sec density-high interactive-element");
+  setSVGClass(document.getElementById('sec-130'), "stadium-sec density-med interactive-element");
+  setSVGClass(document.getElementById('sec-135'), "stadium-sec density-low interactive-element");
+  setSVGClass(document.getElementById('sec-140'), "stadium-sec density-low interactive-element");
   
   metroNorthWait.textContent = "Wait: 5m";
   
   if (type === 'rain') {
     // Rain changes
-    gateB.className.baseVal = "stadium-gate interactive-element gate-status-warning";
-    gateA.className.baseVal = "stadium-gate interactive-element gate-status-warning";
+    setSVGClass(gateB, "stadium-gate interactive-element gate-status-warning");
+    setSVGClass(gateA, "stadium-gate interactive-element gate-status-warning");
     
     // High concourse congestion
-    document.getElementById('sec-110').className.baseVal = "stadium-sec density-high interactive-element";
-    document.getElementById('sec-130').className.baseVal = "stadium-sec density-high interactive-element";
+    setSVGClass(document.getElementById('sec-110'), "stadium-sec density-high interactive-element");
+    setSVGClass(document.getElementById('sec-130'), "stadium-sec density-high interactive-element");
     
     // Highlight routes
     document.getElementById('route-path-a-110').classList.add('active');
@@ -858,12 +916,12 @@ function applyScenarioImpacts(type) {
     MAP_METRICS_DB['gate-b'].status = "High security check queues due to storm shelter setup.";
   } else if (type === 'metro') {
     // Metro fail changes
-    gateA.className.baseVal = "stadium-gate interactive-element gate-status-blocked";
+    setSVGClass(gateA, "stadium-gate interactive-element gate-status-blocked");
     metroNorthWait.textContent = "Delay: 45m";
     
     // Crowd piles up around northern sectors
-    document.getElementById('sec-100').className.baseVal = "stadium-sec density-high interactive-element";
-    document.getElementById('sec-110').className.baseVal = "stadium-sec density-high interactive-element";
+    setSVGClass(document.getElementById('sec-100'), "stadium-sec density-high interactive-element");
+    setSVGClass(document.getElementById('sec-110'), "stadium-sec density-high interactive-element");
     
     // Show rerouting pathways on map
     document.getElementById('route-metro-gate-b').classList.add('active');
@@ -872,8 +930,8 @@ function applyScenarioImpacts(type) {
     MAP_METRICS_DB['gate-a'].status = "Blocked. Commuters backing up due to Metro North shutdown.";
   } else if (type === 'surge') {
     // Surge changes
-    gateB.className.baseVal = "stadium-gate interactive-element gate-status-blocked";
-    document.getElementById('sec-120').className.baseVal = "stadium-sec density-high interactive-element";
+    setSVGClass(gateB, "stadium-gate interactive-element gate-status-blocked");
+    setSVGClass(document.getElementById('sec-120'), "stadium-sec density-high interactive-element");
     
     // Suggest rerouting path to C
     document.getElementById('route-path-b-108').classList.add('active');
@@ -927,8 +985,11 @@ function initEcoQuest() {
     statCarbonSaved.appendChild(document.createTextNode(` ${carbonOffset.toFixed(2)} tons`));
     
     // Visual feedback
-    recycleBtn.disabled = true;
-    recycleBtn.innerHTML = `<i class="fa-solid fa-check"></i> Recycled!`;
+    recycleBtn.textContent = "";
+    const checkIcon = document.createElement("i");
+    checkIcon.className = "fa-solid fa-check";
+    recycleBtn.appendChild(checkIcon);
+    recycleBtn.appendChild(document.createTextNode(" Recycled!"));
     recycleBtn.style.background = 'rgba(16, 185, 129, 0.2)';
     recycleBtn.style.borderColor = 'var(--color-green)';
     
@@ -948,8 +1009,11 @@ function initEcoQuest() {
     statCarbonSaved.appendChild(leafIcon2);
     statCarbonSaved.appendChild(document.createTextNode(` ${carbonOffset.toFixed(2)} tons`));
     
-    transitBtn.disabled = true;
-    transitBtn.innerHTML = `<i class="fa-solid fa-check"></i> Metro Logged!`;
+    transitBtn.textContent = "";
+    const checkIcon2 = document.createElement("i");
+    checkIcon2.className = "fa-solid fa-check";
+    transitBtn.appendChild(checkIcon2);
+    transitBtn.appendChild(document.createTextNode(" Metro Logged!"));
     transitBtn.style.background = 'rgba(16, 185, 129, 0.2)';
     transitBtn.style.borderColor = 'var(--color-green)';
     
@@ -974,7 +1038,11 @@ function initA11yServices() {
       
       if (screenDescActive) {
         toggleScreenDesc.classList.add('active');
-        toggleScreenDesc.innerHTML = `<i class="fa-solid fa-audio-description"></i> Audio Feed ON`;
+        toggleScreenDesc.textContent = "";
+        const audioIcon = document.createElement("i");
+        audioIcon.className = "fa-solid fa-audio-description";
+        toggleScreenDesc.appendChild(audioIcon);
+        toggleScreenDesc.appendChild(document.createTextNode(" Audio Feed ON"));
         
         // Speak description
         const descText = "Audio description feed activated. Currently simulating match day between Argentina and Brazil. Kick-off is approaching at 18:00. General crowd density is low to medium, and Gate B has a moderate queue of 14 minutes. Metro North is running normally.";
@@ -983,7 +1051,11 @@ function initA11yServices() {
         appendChatMessage("Audio description feed enabled. Listening to live match-day status...", "bot");
       } else {
         toggleScreenDesc.classList.remove('active');
-        toggleScreenDesc.innerHTML = `<i class="fa-solid fa-audio-description"></i> Audio Description`;
+        toggleScreenDesc.textContent = "";
+        const audioIcon2 = document.createElement("i");
+        audioIcon2.className = "fa-solid fa-audio-description";
+        toggleScreenDesc.appendChild(audioIcon2);
+        toggleScreenDesc.appendChild(document.createTextNode(" Audio Description"));
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
         }
@@ -1001,7 +1073,11 @@ function initA11yServices() {
       
       if (quietZonesActive) {
         toggleQuietZones.classList.add('active');
-        toggleQuietZones.innerHTML = `<i class="fa-solid fa-circle-check"></i> Quiet Zones Show`;
+        toggleQuietZones.textContent = "";
+        const quietIcon = document.createElement("i");
+        quietIcon.className = "fa-solid fa-circle-check";
+        toggleQuietZones.appendChild(quietIcon);
+        toggleQuietZones.appendChild(document.createTextNode(" Quiet Zones Show"));
         
         // Highlight on SVG map
         quietSecs.forEach(secId => {
@@ -1016,7 +1092,11 @@ function initA11yServices() {
         }
       } else {
         toggleQuietZones.classList.remove('active');
-        toggleQuietZones.innerHTML = `<i class="fa-solid fa-circle-info"></i> Quiet Zone Map`;
+        toggleQuietZones.textContent = "";
+        const quietIcon2 = document.createElement("i");
+        quietIcon2.className = "fa-solid fa-circle-info";
+        toggleQuietZones.appendChild(quietIcon2);
+        toggleQuietZones.appendChild(document.createTextNode(" Quiet Zone Map"));
         
         // Remove highlight from SVG map
         quietSecs.forEach(secId => {
@@ -1048,7 +1128,11 @@ function initIncidents() {
       
       // Update UI button state
       btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-circle-check"></i> Volunteer Dispatched`;
+      btn.textContent = "";
+      const dispatchIcon = document.createElement("i");
+      dispatchIcon.className = "fa-solid fa-circle-check";
+      btn.appendChild(dispatchIcon);
+      btn.appendChild(document.createTextNode(" Volunteer Dispatched"));
       btn.style.background = 'rgba(16, 185, 129, 0.15)';
       btn.style.color = '#34d399';
       btn.style.borderColor = '#10b981';
@@ -1093,16 +1177,32 @@ function triggerHeatIncident() {
   const item = document.createElement('div');
   item.className = 'incident-item priority-high';
   item.id = 'incident-heat';
-  item.innerHTML = `
-    <div class="inc-meta">
-      <span class="priority-badge">HIGH</span>
-      <span class="inc-time">17:01</span>
-    </div>
-    <p class="inc-desc">HEAT ALERT: Medical response needed at Row F Sec 108. Fan exhibiting signs of heat stroke.</p>
-    <div class="inc-actions">
-      <button class="btn btn-secondary btn-xs dispatch-btn" data-incident-id="heat">Dispatch Medical Team</button>
-    </div>
-  `;
+  const meta = document.createElement("div");
+  meta.className = "inc-meta";
+  const badgeSpan = document.createElement("span");
+  badgeSpan.className = "priority-badge";
+  badgeSpan.textContent = "HIGH";
+  const timeSpan = document.createElement("span");
+  timeSpan.className = "inc-time";
+  timeSpan.textContent = "17:01";
+  meta.appendChild(badgeSpan);
+  meta.appendChild(timeSpan);
+  
+  const descP = document.createElement("p");
+  descP.className = "inc-desc";
+  descP.textContent = "HEAT ALERT: Medical response needed at Row F Sec 108. Fan exhibiting signs of heat stroke.";
+  
+  const actionsDiv = document.createElement("div");
+  actionsDiv.className = "inc-actions";
+  const dispBtn = document.createElement("button");
+  dispBtn.className = "btn btn-secondary btn-xs dispatch-btn";
+  dispBtn.setAttribute("data-incident-id", "heat");
+  dispBtn.textContent = "Dispatch Medical Team";
+  actionsDiv.appendChild(dispBtn);
+  
+  item.appendChild(meta);
+  item.appendChild(descP);
+  item.appendChild(actionsDiv);
   
   // Insert at top of list
   container.insertBefore(item, container.firstChild);

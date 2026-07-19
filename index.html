@@ -52,7 +52,7 @@
         <div class="view-toggle-wrapper">
           <span class="toggle-label font-medium"><i class="fa-solid fa-users"></i> Fan Mode</span>
           <label class="switch" for="interface-toggle">
-            <input type="checkbox" id="interface-toggle" checked>
+            <input type="checkbox" id="interface-toggle" checked aria-label="Toggle between Fan Mode and Command Center view">
             <span class="slider round"></span>
           </label>
           <span class="toggle-label font-medium"><i class="fa-solid fa-chalkboard-user"></i> Command Center</span>
@@ -174,10 +174,10 @@
                 <p class="eco-text">Complete sustainable actions at the stadium to earn green points and unlock rewards!
                 </p>
                 <div class="eco-actions">
-                  <button class="btn btn-secondary btn-sm" id="eco-recycle-btn">
+                  <button class="btn btn-secondary btn-sm" id="eco-recycle-btn" aria-label="Log recycled plastic bottle action (+30 points)">
                     <i class="fa-solid fa-recycle"></i> Recycled Bottle (+30)
                   </button>
-                  <button class="btn btn-secondary btn-sm" id="eco-transit-btn">
+                  <button class="btn btn-secondary btn-sm" id="eco-transit-btn" aria-label="Log green mass transit action (+50 points)">
                     <i class="fa-solid fa-train"></i> Took Metro (+50)
                   </button>
                 </div>
@@ -187,10 +187,10 @@
               <section class="fan-card accessibility-card">
                 <h4><i class="fa-solid fa-universal-access text-blue"></i> Accessibility Services</h4>
                 <div class="a11y-toggles">
-                  <button id="toggle-screen-desc" class="btn btn-outline btn-sm">
+                  <button id="toggle-screen-desc" class="btn btn-outline btn-sm" aria-label="Toggle Audio Description feed">
                     <i class="fa-solid fa-audio-description"></i> Audio Description
                   </button>
-                  <button id="toggle-quiet-zones" class="btn btn-outline btn-sm">
+                  <button id="toggle-quiet-zones" class="btn btn-outline btn-sm" aria-label="Toggle Quiet Zone layout highlighting on map">
                     <i class="fa-solid fa-circle-info"></i> Quiet Zone Map
                   </button>
                 </div>
@@ -413,7 +413,7 @@
                     <input type="text" id="ops-ai-query"
                       placeholder="Ask about gate queues, weather plans, or transit capacity..."
                       aria-label="Operations AI query">
-                    <button class="btn btn-primary" id="ops-query-btn">Ask AI</button>
+                    <button class="btn btn-primary" id="ops-query-btn" aria-label="Submit query to Operations AI Assistant">Ask AI</button>
                   </div>
                   <div class="ops-ai-response-box hidden" id="ops-response-box">
                     <p class="font-semibold text-xs text-purple">Ops AI Response:</p>

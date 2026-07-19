@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, beforeEach, vi, beforeAll } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi, beforeAll } from "vitest";
 import fs from "fs";
 import path from "path";
 
@@ -67,6 +67,8 @@ describe("FIFA 2026 Smart Stadium Logic Suite", () => {
   });
 
   beforeEach(() => {
+    document.body.className = "";
+    vi.useFakeTimers();
     // Setup basic mock DOM structure required by app.js during init
     document.body.innerHTML = `
       <div id="simulation-clock">17:00:00</div>
@@ -160,6 +162,10 @@ describe("FIFA 2026 Smart Stadium Logic Suite", () => {
     document.dispatchEvent(event);
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   describe("Multilingual Translations Matrix", () => {
     const expectedLanguages = ["en", "es", "fr", "ar", "de", "pt", "ja"];
 
@@ -181,34 +187,48 @@ describe("FIFA 2026 Smart Stadium Logic Suite", () => {
     });
   });
 
-  describe("Natural Language Intent Detection (detectIntent)", () => {
-    it("should detect restroom intents correctly", () => {
-      expect(window.detectIntent("toilet")).toBe("toilet");
-      expect(window.detectIntent("where is the bathroom?")).toBe("toilet");
-      expect(window.detectIntent("restroom wait time")).toBe("toilet");
-      expect(window.detectIntent("トイレ")).toBe("toilet");
-      expect(window.detectIntent("baño")).toBe("toilet");
+  describe("Natural Language Intent Detection (detectIntent) - Multilingual", () => {
+    it("should detect restroom query in English", () => {
+      expect(window.detectIntent("where is the restroom?")).toBe("toilet");
+    });
+    it("should detect restroom query in Spanish", () => {
+      expect(window.detectIntent("¿dónde está el baño?")).toBe("toilet");
+    });
+    it("should detect restroom query in Japanese", () => {
+      expect(window.detectIntent("トイレはどこですか？")).toBe("toilet");
+    });
+    it("should detect restroom query in Portuguese", () => {
+      expect(window.detectIntent("onde fica o banheiro?")).toBe("toilet");
     });
 
-    it("should detect accessibility intents correctly", () => {
-      expect(window.detectIntent("wheelchair route")).toBe("a11y");
-      expect(window.detectIntent("is there an elevator?")).toBe("a11y");
-      expect(window.detectIntent("ramp access")).toBe("a11y");
-      expect(window.detectIntent("車椅子")).toBe("a11y");
+    it("should detect accessibility query in English", () => {
+      expect(window.detectIntent("wheelchair ramp access")).toBe("a11y");
+    });
+    it("should detect accessibility query in German", () => {
+      expect(window.detectIntent("rollstuhl zugang")).toBe("a11y");
+    });
+    it("should detect accessibility query in Japanese", () => {
+      expect(window.detectIntent("エレベーターはありますか？")).toBe("a11y");
     });
 
-    it("should detect food intents correctly", () => {
-      expect(window.detectIntent("burger stand wait")).toBe("food");
-      expect(window.detectIntent("where to eat?")).toBe("food");
-      expect(window.detectIntent("quick food option")).toBe("food");
-      expect(window.detectIntent("食べ物")).toBe("food");
+    it("should detect food query in English", () => {
+      expect(window.detectIntent("burger queue times")).toBe("food");
+    });
+    it("should detect food query in French", () => {
+      expect(window.detectIntent("j'ai faim, manger")).toBe("food");
+    });
+    it("should detect food query in Japanese", () => {
+      expect(window.detectIntent("ハンバーガー売り場")).toBe("food");
     });
 
-    it("should detect transit intents correctly", () => {
-      expect(window.detectIntent("green route to downtown")).toBe("transit");
-      expect(window.detectIntent("metro schedules")).toBe("transit");
-      expect(window.detectIntent("bus gate b")).toBe("transit");
-      expect(window.detectIntent("メトロ")).toBe("transit");
+    it("should detect transit query in English", () => {
+      expect(window.detectIntent("green metro route")).toBe("transit");
+    });
+    it("should detect transit query in Portuguese", () => {
+      expect(window.detectIntent("ônibus para o centro")).toBe("transit");
+    });
+    it("should detect transit query in Japanese", () => {
+      expect(window.detectIntent("バスの乗り場")).toBe("transit");
     });
 
     it("should fall back to invalid intent for generic queries", () => {
@@ -245,6 +265,169 @@ describe("FIFA 2026 Smart Stadium Logic Suite", () => {
       expect(() => window.playSound("click")).not.toThrow();
       expect(() => window.playSound("alert")).not.toThrow();
       expect(() => window.playSound("info")).not.toThrow();
+    });
+  });
+
+  describe("Theme and Style Configuration", () => {
+    it("should toggle theme successfully between solid and glass when theme button is clicked", () => {
+      const themeBtn = document.getElementById("theme-style-toggle");
+      expect(document.body.classList.contains("theme-solid")).toBe(false);
+      
+      themeBtn.click();
+      expect(document.body.classList.contains("theme-solid")).toBe(true);
+      
+      themeBtn.click();
+      expect(document.body.classList.contains("theme-solid")).toBe(false);
+    });
+  });
+
+  describe("Eco-Quest Challenge Logic", () => {
+    it("should increment points and offset carbon when recycling bottle", () => {
+      const recycleBtn = document.getElementById("eco-recycle-btn");
+      const pointsCount = document.getElementById("eco-points-count");
+      
+      recycleBtn.click();
+      expect(pointsCount.textContent).toBe("150");
+      expect(recycleBtn.textContent).toContain("Recycled!");
+    });
+
+    it("should increment points and offset carbon when taking metro transit", () => {
+      const transitBtn = document.getElementById("eco-transit-btn");
+      const pointsCount = document.getElementById("eco-points-count");
+      
+      transitBtn.click();
+      expect(pointsCount.textContent).toBe("170");
+      expect(transitBtn.textContent).toContain("Metro Logged!");
+    });
+  });
+
+  describe("Incident Log & Dispatcher Actions", () => {
+    it("should successfully dispatch volunteers and update counts", () => {
+      const incidentBtn = document.querySelector("#incident-1 .dispatch-btn");
+      expect(incidentBtn.disabled).toBe(false);
+      
+      incidentBtn.click();
+      vi.advanceTimersByTime(1000);
+      
+      expect(incidentBtn.disabled).toBe(true);
+      expect(incidentBtn.textContent).toContain("Volunteer Dispatched");
+      
+      const badge = document.getElementById("active-incidents-count");
+      expect(badge.textContent).toBe("All Clear");
+    });
+  });
+
+  describe("Accessibility Services (AD & Quiet Zones)", () => {
+    it("should toggle audio description active class and trigger voice synthesizer", () => {
+      const toggleAD = document.getElementById("toggle-screen-desc");
+      expect(toggleAD.classList.contains("active")).toBe(false);
+      
+      toggleAD.click();
+      expect(toggleAD.classList.contains("active")).toBe(true);
+      expect(toggleAD.textContent).toContain("Audio Feed ON");
+      expect(global.speechSynthesis.speak).toHaveBeenCalled();
+      
+      toggleAD.click();
+      expect(toggleAD.classList.contains("active")).toBe(false);
+      expect(toggleAD.textContent).toContain("Audio Description");
+    });
+
+    it("should highlight sensory quiet zones on map when quiet zones are toggled", () => {
+      const toggleQZ = document.getElementById("toggle-quiet-zones");
+      const sec135 = document.getElementById("sec-135");
+      const sec140 = document.getElementById("sec-140");
+      
+      expect(sec135.classList.contains("quiet-zone-highlight")).toBe(false);
+      expect(sec140.classList.contains("quiet-zone-highlight")).toBe(false);
+      
+      toggleQZ.click();
+      expect(sec135.classList.contains("quiet-zone-highlight")).toBe(true);
+      expect(sec140.classList.contains("quiet-zone-highlight")).toBe(true);
+      
+      toggleQZ.click();
+      expect(sec135.classList.contains("quiet-zone-highlight")).toBe(false);
+      expect(sec140.classList.contains("quiet-zone-highlight")).toBe(false);
+    });
+  });
+
+  describe("Scenario Simulation Engine", () => {
+    const getClassName = (el) => el.className.baseVal !== undefined ? el.className.baseVal : el.className;
+
+    it("should update DOM and parameters for Heavy Downpour scenario", () => {
+      const rainBtn = document.getElementById("sim-rain-btn");
+      rainBtn.click();
+      
+      const gateB = document.getElementById("gate-b");
+      expect(getClassName(gateB)).toContain("gate-status-warning");
+      
+      const reasoning = document.getElementById("rec-reasoning-text");
+      expect(reasoning.textContent).toContain("Deploy shelter overhead canopies");
+      
+      const statGate = document.getElementById("stat-gate-wait");
+      expect(statGate.textContent).toBe("18 mins");
+    });
+
+    it("should update DOM for Metro North Delay scenario", () => {
+      const metroBtn = document.getElementById("sim-metro-btn");
+      metroBtn.click();
+      
+      const gateA = document.getElementById("gate-a");
+      expect(getClassName(gateA)).toContain("gate-status-blocked");
+      
+      const waitLabel = document.getElementById("station-metro-north-wait");
+      expect(waitLabel.textContent).toBe("Delay: 45m");
+    });
+
+    it("should update DOM for Gate B Surge scenario", () => {
+      const surgeBtn = document.getElementById("sim-gate-btn");
+      surgeBtn.click();
+      
+      const gateB = document.getElementById("gate-b");
+      expect(getClassName(gateB)).toContain("gate-status-blocked");
+    });
+
+    it("should update DOM and append incident for Extreme Heat scenario", () => {
+      const heatBtn = document.getElementById("sim-heat-btn");
+      heatBtn.click();
+      
+      const heatIncident = document.getElementById("incident-heat");
+      expect(heatIncident).not.toBeNull();
+      expect(heatIncident.textContent).toContain("signs of heat stroke");
+    });
+
+    it("should restore normal operations when reset button is clicked", () => {
+      const resetBtn = document.getElementById("reset-sim-btn");
+      resetBtn.click();
+      
+      const gateA = document.getElementById("gate-a");
+      expect(getClassName(gateA)).toContain("gate-status-normal");
+      
+      const heatIncident = document.getElementById("incident-heat");
+      expect(heatIncident).toBeNull();
+    });
+  });
+
+  describe("Keyboard Activation", () => {
+    it("should trigger click handlers when Enter or Space is pressed on focused interactive elements", () => {
+      const element = document.getElementById("gate-a");
+      let clicked = false;
+      element.addEventListener("click", () => { clicked = true; });
+      
+      if (typeof element.click !== "function") {
+        element.click = function() {
+          const clickEvt = new MouseEvent("click", { bubbles: true, cancelable: true });
+          this.dispatchEvent(clickEvt);
+        };
+      }
+
+      const enterEvent = new KeyboardEvent("keydown", { key: "Enter" });
+      element.dispatchEvent(enterEvent);
+      expect(clicked).toBe(true);
+      
+      clicked = false;
+      const spaceEvent = new KeyboardEvent("keydown", { key: " " });
+      element.dispatchEvent(spaceEvent);
+      expect(clicked).toBe(true);
     });
   });
 });
